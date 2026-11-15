@@ -1,4 +1,4 @@
-import { getHelia } from "@/server/helia-node";
+import { getServerNode } from "@/server/server-node";
 import { Key } from "interface-datastore";
 import { NextResponse } from "next/server";
 
@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 // I could have admin routes here.. or just have it all in-app, and stick with tRPC
 
 export async function GET() {
-  const helia = await getHelia();
+  const helia = await getServerNode();
 
   const exists = await helia.datastore.has(new Key("test"));
 

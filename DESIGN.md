@@ -41,6 +41,7 @@ Quartz's OFM plugin uses `externalResources()` to inject vanilla JS
 This is incompatible with React's event model and Next.js.
 
 nuartz reimplements only the **remark/rehype transform layer**:
+
 - `markdownPlugins()` → `remarkWikilink`, `remarkCallout`, `remarkTag`
 - `htmlPlugins()` → `rehypeExtractToc`
 
@@ -56,7 +57,7 @@ Custom resolution via `resolveLink` option in `renderMarkdown()`:
 ```typescript
 renderMarkdown(content, {
   resolveLink: (target) => `/notes/${slugify(target)}`,
-})
+});
 ```
 
 ## Backlink Index

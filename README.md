@@ -28,10 +28,10 @@ Heavily inspired by [Quartz](https://github.com/jackyzha0/quartz). Quartz pionee
 
 Nuartz has two layers:
 
-| Layer | What it is | How to use it |
-|-------|-----------|---------------|
-| **`nuartz` (npm package)** | Headless data library for markdown, HTML, file trees, wikilinks, backlinks, and search data | `bun add nuartz` and wire it into any Next.js app |
-| **`apps/web` (starter template)** | Complete Next.js 16 app with shadcn/ui, sidebar, graph view, search, dark mode | Clone the repo and deploy |
+| Layer                             | What it is                                                                                  | How to use it                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **`nuartz` (npm package)**        | Headless data library for markdown, HTML, file trees, wikilinks, backlinks, and search data | `bun add nuartz` and wire it into any Next.js app |
+| **`apps/web` (starter template)** | Complete Next.js 16 app with shadcn/ui, sidebar, graph view, search, dark mode              | Clone the repo and deploy                         |
 
 Most people start with the starter template. If you want to embed a garden into an existing Next.js app, use the package directly.
 
@@ -83,11 +83,11 @@ What doesn't: dynamic OG images (per-page social cards), external link previews,
 
 Import the repo in Vercel with these overrides:
 
-| Setting | Value |
-|---------|-------|
-| Root Directory | `apps/web` |
-| Install Command | `cd ../.. && bun install --frozen-lockfile` |
-| Build Command | `cd ../.. && bun run build:pkg && cd apps/web && next build` |
+| Setting         | Value                                                        |
+| --------------- | ------------------------------------------------------------ |
+| Root Directory  | `apps/web`                                                   |
+| Install Command | `cd ../.. && bun install --frozen-lockfile`                  |
+| Build Command   | `cd ../.. && bun run build:pkg && cd apps/web && next build` |
 
 Everything works, including dynamic OG images and external link previews. Free tier is generous enough for most personal sites.
 
@@ -101,13 +101,13 @@ bun add nuartz
 
 ```typescript
 import {
-  buildBacklinkIndex,  // build slug -> backlinks map
-  buildFileTree,       // flat file list -> nested tree
-  buildSearchIndex,    // files -> search-ready entries
-  defineConfig,        // typed config helper
-} from "nuartz"
+  buildBacklinkIndex, // build slug -> backlinks map
+  buildFileTree, // flat file list -> nested tree
+  buildSearchIndex, // files -> search-ready entries
+  defineConfig, // typed config helper
+} from "nuartz";
 
-import { renderMarkdown } from "nuartz/markdown"
+import { renderMarkdown } from "nuartz/markdown";
 ```
 
 The package is a build-time data layer and does not ship React components or routes. Import `nuartz/styles.css` if you want the starter's content styles. Next.js consumers also need the diagram and D2 packages listed in `serverExternalPackages`; see the [package integration guide](packages/nuartz/README.md).
@@ -124,14 +124,14 @@ unpublished tag after fixing release configuration, run
 
 ## Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 16 (App Router) |
-| UI | shadcn/ui + Radix UI |
-| Styling | Tailwind CSS v4 |
-| Markdown | unified / remark / rehype |
-| Graph | D3 force-directed |
-| Runtime | Bun |
+| Layer     | Technology                |
+| --------- | ------------------------- |
+| Framework | Next.js 16 (App Router)   |
+| UI        | shadcn/ui + Radix UI      |
+| Styling   | Tailwind CSS v4           |
+| Markdown  | unified / remark / rehype |
+| Graph     | D3 force-directed         |
+| Runtime   | Bun                       |
 
 ## Acknowledgements
 
@@ -141,8 +141,8 @@ Nuartz stands on the shoulders of [Quartz](https://github.com/jackyzha0/quartz) 
 
 > Using Nuartz? Open a PR to add your site here!
 
-| Site | Description |
-|------|-------------|
+| Site                                                             | Description                      |
+| ---------------------------------------------------------------- | -------------------------------- |
 | [syshin0116.vercel.app/blog](https://syshin0116.vercel.app/blog) | Personal blog and digital garden |
 
 ## License

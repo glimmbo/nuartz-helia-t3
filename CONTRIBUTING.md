@@ -19,6 +19,8 @@ bun run build
 
 Run the development site with `bun dev`. Example content lives in `apps/web/content` and the core library lives in `packages/nuartz`.
 
+Use `bun run format` to format the workspace, or `bun run format:check` to check formatting without changing files. The content directory is excluded from workspace formatting.
+
 ## Pull requests
 
 1. Open or reference an issue for behavior changes that need discussion.

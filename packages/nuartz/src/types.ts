@@ -1,48 +1,51 @@
 export interface Frontmatter {
-  title?: string
-  date?: string | Date
-  tags?: string[]
-  description?: string
-  summary?: string
-  draft?: boolean
-  aliases?: string[]
-  order?: number
-  [key: string]: unknown
+  title?: string;
+  date?: string | Date;
+  tags?: string[];
+  description?: string;
+  summary?: string;
+  draft?: boolean;
+  aliases?: string[];
+  order?: number;
+  [key: string]: unknown;
 }
 
 export interface TocEntry {
-  depth: number
-  text: string
-  id: string
-  children: TocEntry[]
+  depth: number;
+  text: string;
+  id: string;
+  children: TocEntry[];
 }
 
 export interface RenderResult {
-  html: string
-  frontmatter: Frontmatter
-  toc: TocEntry[]
-  links: string[]       // outgoing wikilinks
-  tags: string[]        // inline #tags
+  html: string;
+  frontmatter: Frontmatter;
+  toc: TocEntry[];
+  links: string[]; // outgoing wikilinks
+  tags: string[]; // inline #tags
 }
 
 export interface RenderOptions {
   /** Base URL for wikilinks (default: '/') */
-  baseUrl?: string
+  baseUrl?: string;
   /** Resolve wikilink target to URL path */
-  resolveLink?: (target: string, heading?: string, filePath?: string) => string
+  resolveLink?: (target: string, heading?: string, filePath?: string) => string;
   /** Load a published note for transclusion. Return undefined for missing or private notes. */
-  resolveEmbed?: (target: string, filePath?: string) => { content: string; filePath: string } | undefined
+  resolveEmbed?: (
+    target: string,
+    filePath?: string,
+  ) => { content: string; filePath: string } | undefined;
   /** Known slugs for dead-link detection */
-  knownSlugs?: Set<string>
+  knownSlugs?: Set<string>;
   /** Whether to strip draft pages (default: false) */
-  stripDrafts?: boolean
+  stripDrafts?: boolean;
   /** Path of the current file relative to content root (e.g. 'AI/my-post.md'). Used to resolve relative image paths in wikilinks. */
-  filePath?: string
+  filePath?: string;
   /** Disable individual transforms when embedding Nuartz in another renderer. */
   features?: {
-    wikilinks?: boolean
-    callouts?: boolean
-    tags?: boolean
-    toc?: boolean
-  }
+    wikilinks?: boolean;
+    callouts?: boolean;
+    tags?: boolean;
+    toc?: boolean;
+  };
 }

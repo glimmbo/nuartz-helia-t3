@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   experimental: {
     useTypeScriptCli: true,
   },
+  // my Iphone
+  allowedDevOrigins: ["127.0.0.1", "192.168.1.73"],
   // Uncomment for static export (GitHub Pages, etc.):
   // output: "export",
   transpilePackages: ["nuartz"],

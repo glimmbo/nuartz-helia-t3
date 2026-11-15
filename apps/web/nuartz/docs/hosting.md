@@ -138,6 +138,13 @@ Click **Deploy**. Vercel rebuilds automatically on every push to `main`.
 
 ## Self-hosting (Node.js / Docker)
 
+### Helia on another device
+
+The browser Helia node uses the Web Crypto API to generate and persist its
+peer identity. Browsers only expose that API on `localhost` or a secure
+(`https://`) origin, so use HTTPS when opening the site from another device
+on your network. An `http://<LAN-IP>` URL cannot start the browser node.
+
 ### Node.js
 
 ```bash

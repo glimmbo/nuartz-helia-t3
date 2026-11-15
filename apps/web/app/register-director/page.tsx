@@ -1,27 +1,72 @@
 "use client";
-import { Hello } from "@/components/hello";
+import { Button } from "@/components/ui/button";
+import { useHelia } from "@/hooks/use-helia";
 import { useTRPC } from "@/lib/trpc";
+import { multiaddr } from "@multiformats/multiaddr";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
+
+/**
+ * This will be the page the QR code brings you to, pulling the WebRTC direct multiaddr
+ * from the server-node, and
+ */
 
 export default function RegisterDirectorPage() {
+  const helia = useHelia();
   const trpc = useTRPC();
-  const params = useParams();
+  const searchParams = useSearchParams();
 
-  const { data, isLoading } = useQuery(trpc.helloHelia.queryOptions());
-  const { data: dataStuff } = useQuery(
-    trpc.otherRoute.stuff.queryOptions("there"),
+  async function dialServerNode() {
+    const addr = searchParams.get("addr")
+    const webrtcDirectAddr = addr?.toString();
+    console.log({ webrtcDirectAddr });
+
+    if (webrtcDirectAddr) {
+      const address = multiaddr(webrtcDirectAddr);
+      const isDialable = await helia.libp2p.isDialable(address);
+
+      console.log({ isDialable });
+
+      if (isDialable) {
+        const connection = await helia.libp2p.dial(address, {
+          signal: AbortSignal.timeout(5_000),
+        });
+
+        const addr = connection.remoteAddr.toJSON();
+        const serverPeerId = connection.remotePeer.toString();
+
+        console.log({ addr, serverPeerId });
+      }
+    }
+  }
+
+  const { data: mirror_status } = useQuery(trpc.mirror.status.queryOptions());
+  const { data: has_director, isLoading } = useQuery(
+    trpc.director.has_director.queryOptions(),
   );
-  // WIP: register mutation
 
   if (isLoading) return "Loading...";
 
   return (
     <div className="px-6 py-8 max-w-6xl mx-auto w-full">
-      <h1>{dataStuff}</h1>
-      <h2>Node Status: {data?.status}</h2>
-      <pre>{JSON.stringify(data?.info)}</pre>
-      <pre>{JSON.stringify(data?.key)}</pre>
+      <h2>My PeerID: {helia.libp2p.peerId.toString()}</h2>
+
+      <pre>{JSON.stringify({ mirror_status })}</pre>
+      <pre>{JSON.stringify({ has_director })}</pre>
+
+      <Button
+        onClick={async () => {
+          console.log("onClick");
+          try {
+            await dialServerNode();
+          } catch (error) {
+            console.error(error);
+            throw error;
+          }
+        }}
+      >
+        Dial Server
+      </Button>
     </div>
   );
 }
