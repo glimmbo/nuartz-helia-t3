@@ -1,42 +1,72 @@
 import { z } from "zod";
 import { publicProcedure, router } from "./trpc";
-import { getHelia } from "./helia-node";
+import { getServerNode } from "./server-node";
 import { Key } from "interface-datastore";
+import { createBrowserNode } from "@/lib/browser-node";
 
-const anotherRouter = router({
-  stuff: publicProcedure.input(z.string()).query(({ input }) => {
-    const message = `Hello ${input}`;
+/** These routes will send helia.mfs, remote-pinning CIDs
+ * for all Agents in Agency and re-providing to IPFS */
+export const mirror = router({
+  status: publicProcedure.query(async () => {
+    const helia = await getServerNode();
 
-    return message;
+    const peers = helia.libp2p.getPeers();
+    const peerCIDs = peers.map((peer) => peer.toString());
+
+    const peerId = helia.libp2p.peerId.toString();
+
+    return { status: helia.status, peerCIDs, peerId };
   }),
+  // WIP:
+  // pin: publicProcedure.mutation(({input }:{input: }) => {}),
 });
+
+/** Director node (local browser, http only), Invite Agency */
+const director = router({
+  has_director: publicProcedure.query(async () => {
+    const helia = await getServerNode();
+
+    return helia.datastore.has(new Key("director"));
+  }),
+
+  register_director: publicProcedure
+    .input(z.object({ browserPeerId: z.string() }).strict())
+    .query(({ input: { browserPeerId } }) => {
+      console.log({ browserPeerId });
+
+      return { registered: false };
+    }),
+  // manage Agents
+  // view node logs
+  // etc
+});
+
+// WIP: needs to be called directly in React, this is server context
+
+/** Intel CRUD, Join/Leave Agency */
+// const agent = router({
+//   // - Take md+media inputs from Agent, post to IPFS.
+//   // - Broadcast status, location, audio, video
+// });
+
+/** Generic helia actions to perform on self */
+// const browser_node = router({
+//   action: publicProcedure.query(async () => {
+//     try {
+//       const helia = await createBrowserNode();
+//       await helia.start();
+
+//       return helia.status;
+//     } catch (error) {
+//       console.error(error);
+//       return "ERROR";
+//     }
+//   }),
+// });
 
 export const appRouter = router({
-  hello: publicProcedure
-    .input(z.object({ name: z.string().optional() }).optional())
-    .query(({ input }) => ({
-      greeting: input?.name ? `Hello ${input.name}` : "Hello world",
-    })),
-
-  helloHelia: publicProcedure.query(async () => {
-    const heliaNode = await getHelia();
-    const key = (await heliaNode.datastore.get(new Key("test"))).toString();
-    return { status: heliaNode.status, info: heliaNode.info, key };
-  }),
-
-  registerDirector: publicProcedure
-    .input(z.object({ key: z.string() }).strict())
-    .query(async ({ ctx, input, path, signal, batchIndex }) => {
-      // WIP: key generation, pairing 'lock in', show paired PeerID in console
-
-      // clog
-      console.log(`\n\n`);
-      console.dir({ input }, { depth: 10 });
-      console.log(`\n\n`);
-      return {};
-    }),
-
-  otherRoute: anotherRouter,
+  mirror,
+  director,
 });
 
-export type AppRouter = typeof appRouter;
+export type MyAppRouter = typeof appRouter;

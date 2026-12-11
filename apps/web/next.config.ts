@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
     "@hpcc-js/wasm",
     "@node-rs/xxhash",
     "node-datachannel",
+    "helia",
+    "libp2p",
+    "@libp2p/tcp",
+    "@libp2p/websockets",
     "@libp2p/webrtc",
   ],
 };

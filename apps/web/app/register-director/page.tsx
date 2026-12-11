@@ -4,7 +4,9 @@ import { useHelia } from "@/hooks/use-helia";
 import { useTRPC } from "@/lib/trpc";
 import { multiaddr } from "@multiformats/multiaddr";
 import { useQuery } from "@tanstack/react-query";
-import { useParams, usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Peer } from "@libp2p/interface";
 
 /**
  * This will be the page the QR code brings you to, pulling the WebRTC direct multiaddr
@@ -17,7 +19,7 @@ export default function RegisterDirectorPage() {
   const searchParams = useSearchParams();
 
   async function dialServerNode() {
-    const addr = searchParams.get("addr")
+    const addr = searchParams.get("addr");
     const webrtcDirectAddr = addr?.toString();
     console.log({ webrtcDirectAddr });
 
@@ -28,19 +30,32 @@ export default function RegisterDirectorPage() {
       console.log({ isDialable });
 
       if (isDialable) {
-        const connection = await helia.libp2p.dial(address, {
-          signal: AbortSignal.timeout(5_000),
-        });
+        try {
+          console.log("Attempting to dial:", address.toString());
+          const startTime = Date.now();
 
-        const addr = connection.remoteAddr.toJSON();
-        const serverPeerId = connection.remotePeer.toString();
+          const connection = await helia.libp2p.dial(address, {
+            signal: AbortSignal.timeout(5_000),
+          });
 
-        console.log({ addr, serverPeerId });
+          console.log("Dial succeeded in", Date.now() - startTime, "ms");
+          const addr = connection.remoteAddr.toJSON();
+          const serverPeerId = connection.remotePeer.toString();
+          console.log({ addr, serverPeerId });
+        } catch (error) {
+          console.error("Dial failed:", {
+            error: error instanceof Error ? error.message : String(error),
+            address: address.toString(),
+            isDialable,
+          });
+
+          throw error;
+        }
       }
     }
   }
 
-  const { data: mirror_status } = useQuery(trpc.mirror.status.queryOptions());
+  const { data: mirror } = useQuery(trpc.mirror.status.queryOptions());
   const { data: has_director, isLoading } = useQuery(
     trpc.director.has_director.queryOptions(),
   );
@@ -51,14 +66,14 @@ export default function RegisterDirectorPage() {
     <div className="px-6 py-8 max-w-6xl mx-auto w-full">
       <h2>My PeerID: {helia.libp2p.peerId.toString()}</h2>
 
-      <pre>{JSON.stringify({ mirror_status })}</pre>
+      <pre>{JSON.stringify({ mirror: mirror?.peerId })}</pre>
       <pre>{JSON.stringify({ has_director })}</pre>
 
       <Button
         onClick={async () => {
           console.log("onClick");
           try {
-            await dialServerNode();
+            if (mirror?.peerId) await dialServerNode();
           } catch (error) {
             console.error(error);
             throw error;

@@ -16,5 +16,5 @@
     "ghcr.io/devcontainers/features/git:1": {},
     "ghcr.io/devcontainers/features/node:2": {}
   },
-  "appPort": ["0.0.0.0:3000:3000"]
+  "appPort": ["0.0.0.0:3000:3000", "0.0.0.0:9090:9090/udp"]
 }
